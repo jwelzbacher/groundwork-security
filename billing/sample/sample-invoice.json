@@ -1,0 +1,38 @@
+{
+  "number": "NH2609",
+  "status": "sent",
+  "date": "2026-09-30",
+  "due_date": "2026-10-15",
+  "terms": "Net 15",
+  "period": "September 2026",
+  "from": {
+    "name": "Groundwork Security & Compliance",
+    "lines": ["100 Example Street", "Belleville, IL 62220"],
+    "email": "jon@groundworksec.com",
+    "phone": "618-520-8293"
+  },
+  "bill_to": {
+    "name": "Northfield Health, Inc.",
+    "lines": ["Attn: Accounts Payable", "400 Sample Avenue, Suite 210", "Springfield, MA 01103"]
+  },
+  "service": "Cybersecurity consulting services per the consulting agreement dated January 5, 2026, billed at $95 per hour.",
+  "lines": [
+    {"date": "Sep 2–3", "description": "Security awareness training follow-up, evidence screenshots uploaded to the GRC platform, vendor reviews", "hours": 6, "rate": 95, "amount": 570},
+    {"date": "Sep 4", "description": "Hosting platform review, auditor email, feedback on the QA vendor call", "hours": 4, "rate": 95, "amount": 380},
+    {"date": "Sep 7–12", "description": "AI security write-up and follow-up questions", "hours": 4, "rate": 95, "amount": 380},
+    {"date": "Sep 14", "description": "Evidence collection", "hours": 2, "rate": 95, "amount": 190},
+    {"date": "Sep 16", "description": "Information security committee slides, access review setup, GRC platform working session", "hours": 5, "rate": 95, "amount": 475},
+    {"date": "Sep 17–18", "description": "Q4 information security meeting, ticket updates, auditor meeting, access review setup", "hours": 7.5, "rate": 95, "amount": 712.5},
+    {"date": "Sep 21", "description": "MDM configuration, control backlog review, evidence collection", "hours": 3, "rate": 95, "amount": 285},
+    {"date": "Sep 24", "description": "AI vendor security review, ticketing connector setup", "hours": 4, "rate": 95, "amount": 380},
+    {"date": "Sep 28", "description": "Auditor follow-ups, customer security questionnaire", "hours": 2.5, "rate": 95, "amount": 237.5}
+  ],
+  "total_hours": 38,
+  "subtotal": 3610,
+  "total": 3610,
+  "paid": 0,
+  "balance": 3610,
+  "remit_to": "Bank: Example Bank\nRouting number: 000000000\nAccount number: 0000000000",
+  "pay_online_url": "",
+  "portal_url": ""
+}
