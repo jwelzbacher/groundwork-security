@@ -119,6 +119,16 @@ Regenerate the PDF after editing the source:
 ./scripts/export-services-overview.sh
 ```
 
+## Billing
+
+Invoices are tracked in Zoho Invoice and driven from `billing/`. During the month, completed work is logged onto one draft invoice per client; at month end those drafts are emailed with a branded PDF. The setup, the commands, and how clients pay are in [`billing/README.md`](billing/README.md).
+
+The client billing page (`/billing`) is generated once the Zoho customer portal exists:
+
+```bash
+python3 billing/publish_portal_page.py --portal-url https://invoice.zoho.com/portal/your-portal
+```
+
 ## Stack
 
 - Static HTML / CSS / JS (no build step)

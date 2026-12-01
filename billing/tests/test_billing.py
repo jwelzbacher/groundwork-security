@@ -21,6 +21,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import billing  # noqa: E402
 import invoice_pdf  # noqa: E402
+import publish_portal_page  # noqa: E402
 from mock_zoho import MockZoho  # noqa: E402
 
 TODAY = dt.date(2026, 10, 1)
@@ -274,6 +275,7 @@ class LogTests(BillingCase):
         self.ok("log", "northfield", "--date", "2026-09-29", "--hours", "1", "--desc", "Late item", "--supplemental")
         self.assertEqual(self.invoice("NH2609-2")["total"], 95)
         self.assertIn("NH2609-2", self.ok("show", "northfield", "--month", "2026-09"))
+        self.assertIn("Late item", self.ok("show", "nh2609-2"))
 
 
 class MonthEndTests(BillingCase):
@@ -497,6 +499,36 @@ class UnitTests(unittest.TestCase):
         html = invoice_pdf.render_html(doc)
         self.assertNotIn("<script>alert", html)
         self.assertIn("&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; more", html)
+
+
+class PortalPageTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.public = pathlib.Path(self.tmp.name)
+        home = pathlib.Path(billing.__file__).parents[1] / "public" / "index.html"
+        (self.public / "index.html").write_text(home.read_text(encoding="utf-8"), encoding="utf-8")
+
+    def test_publish_writes_page_and_footer_link_once(self):
+        url = "https://invoice.zoho.com/portal/groundwork?a=1&b=2"
+        changed = publish_portal_page.publish(url, online_payments=False, public=self.public)
+        self.assertEqual([path.name for path in changed], ["billing.html", "index.html"])
+        page = (self.public / "billing.html").read_text(encoding="utf-8")
+        self.assertIn('href="https://invoice.zoho.com/portal/groundwork?a=1&amp;b=2"', page)
+        self.assertNotIn("{{", page)
+        self.assertNotIn("Online.", page)
+        home = (self.public / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(home.count('<a href="/billing">Client billing</a>'), 1)
+        self.assertEqual(publish_portal_page.publish(url, online_payments=False, public=self.public), [])
+        changed = publish_portal_page.publish(url, online_payments=True, public=self.public)
+        self.assertEqual([path.name for path in changed], ["billing.html"])
+        self.assertIn("<strong>Online.</strong>", (self.public / "billing.html").read_text(encoding="utf-8"))
+
+    def test_only_https_urls_are_accepted(self):
+        for bad in ("http://invoice.zoho.com/portal/x", "javascript:alert(1)", "invoice.zoho.com/portal/x", "https://localhost"):
+            with self.assertRaises(ValueError):
+                publish_portal_page.publish(bad, online_payments=False, public=self.public)
+        self.assertFalse((self.public / "billing.html").exists())
 
 
 if __name__ == "__main__":

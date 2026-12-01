@@ -32,6 +32,7 @@ PROFILE_CLOSE = "[/groundwork-billing]"
 PAYMENT_MODES = ("bank-transfer", "online")
 HOURS_UNIT = "hrs"
 LABEL_RE = re.compile(r"^([A-Z][a-z]{2}) (\d{1,2})(?:–(\d{1,2}))?, (\d{4})$")
+INVOICE_NUMBER_RE = re.compile(r"^[A-Za-z0-9]{2,8}\d{4}(?:-\d+)?$")
 MONTHS = {name: number for number, name in enumerate(calendar.month_abbr) if name}
 
 
@@ -257,11 +258,14 @@ def invoice_number(client: Client, month: dt.date, sequence: int = 1) -> str:
 
 
 def find_invoice(z: Zoho, number: str):
-    rows = z.list_all("/invoices", "invoices", {"invoice_number": number})
-    hits = [row for row in rows if str(row.get("invoice_number", "")).lower() == number.lower()]
-    if not hits:
-        return None
-    return clean(z.request("GET", f"/invoices/{hits[0]['invoice_id']}")["invoice"])
+    # Zoho matches the invoice number exactly, while the numbers this tool
+    # creates are uppercase, so a lowercase query gets one more try.
+    for candidate in dict.fromkeys((number, number.upper())):
+        rows = z.list_all("/invoices", "invoices", {"invoice_number": candidate})
+        hits = [row for row in rows if str(row.get("invoice_number", "")).lower() == number.lower()]
+        if hits:
+            return clean(z.request("GET", f"/invoices/{hits[0]['invoice_id']}")["invoice"])
+    return None
 
 
 def is_hours_line(line: dict) -> bool:
@@ -832,10 +836,14 @@ def cmd_log(z: Zoho, args) -> int:
 
 def invoice_for(z: Zoho, args):
     """Find the invoice a command refers to: an invoice number, or a client plus month."""
-    if getattr(args, "number", None):
-        invoice = find_invoice(z, args.number)
+    number = getattr(args, "number", None)
+    if not number and getattr(args, "client", None) and not getattr(args, "month", None):
+        if INVOICE_NUMBER_RE.match(args.client):
+            number = args.client
+    if number:
+        invoice = find_invoice(z, number)
         if invoice is None:
-            raise BillingError(f"No invoice numbered {args.number} in Zoho.")
+            raise BillingError(f"No invoice numbered {number} in Zoho.")
         return load_client(z, invoice["customer_id"]), invoice
     if not args.client:
         raise BillingError("Name a client, or pass --number with an invoice number.")
