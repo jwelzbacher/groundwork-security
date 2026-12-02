@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Invoice {{number}} — {{bill_to_name}}</title>
+  <style>
+{{{css}}}
+  </style>
+</head>
+<body>
+  <div class="running">
+    <span>{{running}}</span>
+    <span>Invoice {{number}}</span>
+  </div>
+  <table class="sheet">
+    <thead><tr><td></td></tr></thead>
+    <tfoot><tr><td></td></tr></tfoot>
+    <tbody><tr><td>
+
+      <header class="masthead">
+        <div class="lockup">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="12" fill="#1c2e26"/>
+            <path d="M12 44h40v4H12z" fill="#c4785a"/>
+            <path d="M16 36h32v4H16z" fill="#a8b5a0"/>
+            <path d="M20 28h24v4H20z" fill="#5c7a62"/>
+            <path d="M20 26 28 14 32 20 36 16 44 26Z" fill="#f4efe6"/>
+          </svg>
+          <div>
+            <div class="name">Groundwork</div>
+            <div class="sub">Security &amp; Compliance</div>
+          </div>
+        </div>
+        <div class="docid">
+          <p class="kicker">{{doc_label}}</p>
+          <div class="number">{{number}}</div>
+        </div>
+      </header>
+
+      <section class="parties">
+        <div class="party">
+          <p class="kicker">From</p>
+          {{{from_block}}}
+        </div>
+        <div class="party">
+          <p class="kicker">Bill to</p>
+          {{{bill_to_block}}}
+        </div>
+        <dl class="facts">
+          {{{facts}}}
+        </dl>
+      </section>
+
+      {{{service_block}}}
+
+      <table class="lines">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Work completed</th>
+            <th class="num hours">Hours</th>
+            <th class="num">Rate</th>
+            <th class="num">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{{rows}}}
+        </tbody>
+      </table>
+
+      <div class="closing">
+        <div class="totals">
+          <dl>
+            {{{totals}}}
+          </dl>
+        </div>
+        <div class="due">
+          <div class="due-box">
+            <div class="label">{{due_label}}<small>{{due_note}}</small></div>
+            <div class="amount">{{due_amount}}</div>
+          </div>
+        </div>
+        {{{pay_block}}}
+      </div>
+
+    </td></tr></tbody>
+  </table>
+</body>
+</html>
