@@ -168,16 +168,17 @@ Once the portal has an address (Settings → Preferences → Portal shows it):
 ```bash
 python3 billing/publish_portal_page.py \
   --portal-url https://invoice.zoho.com/portal/your-portal \
+  --path "$GW_BILLING_PATH" \
   --online-payments
 ```
 
-This writes `public/billing.html`, which is served at `/billing`, and adds a Client billing link to the home page footer. Leave off `--online-payments` until a gateway is actually accepting payments. Review the diff, commit it, and deploy:
+`GW_BILLING_PATH` is a random 16–65 character string (lowercase letters, digits, hyphens). The command writes `public/p/<path>/index.html`, prints `https://groundworksec.com/p/<path>`, and does not add that URL to the nav, footer, or sitemap. `/billing`, `/admin`, and `/login` are not used. Leave off `--online-payments` until a gateway is actually accepting payments. `public/p/` is gitignored, so the portal address and the path stay out of the repository. Deploy the generated file with the rest of the site:
 
 ```bash
 firebase deploy --only hosting
 ```
 
-The page is deliberately not in the repository yet. It would only point somewhere that does not exist.
+Give clients the printed URL directly. Do not put it on the public site.
 
 ## Commands
 

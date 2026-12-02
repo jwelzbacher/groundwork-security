@@ -509,26 +509,65 @@ class PortalPageTests(unittest.TestCase):
         home = pathlib.Path(billing.__file__).parents[1] / "public" / "index.html"
         (self.public / "index.html").write_text(home.read_text(encoding="utf-8"), encoding="utf-8")
 
-    def test_publish_writes_page_and_footer_link_once(self):
+    def test_publish_writes_unlisted_page_and_strips_directory_links(self):
         url = "https://invoice.zoho.com/portal/groundwork?a=1&b=2"
-        changed = publish_portal_page.publish(url, online_payments=False, public=self.public)
-        self.assertEqual([path.name for path in changed], ["billing.html", "index.html"])
-        page = (self.public / "billing.html").read_text(encoding="utf-8")
+        slug = "k7nq4w2m9p8r3t6v"
+        home = self.public / "index.html"
+        home.write_text(
+            home.read_text(encoding="utf-8").replace(
+                '<a href="/brand">Brand</a>',
+                '<a href="/billing">Client billing</a> · <a href="/brand">Brand</a>',
+            ),
+            encoding="utf-8",
+        )
+        (self.public / "billing.html").write_text("old", encoding="utf-8")
+        (self.public / "sitemap.xml").write_text(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset>\n"
+            "  <url><loc>https://groundworksec.com/</loc></url>\n"
+            "  <url><loc>https://groundworksec.com/billing</loc></url>\n"
+            "  <url><loc>https://groundworksec.com/privacy</loc></url>\n"
+            "</urlset>\n",
+            encoding="utf-8",
+        )
+        changed = publish_portal_page.publish(url, online_payments=False, public=self.public, path=slug)
+        self.assertEqual([path.name for path in changed], ["billing.html", "index.html", "index.html", "sitemap.xml"])
+        self.assertFalse((self.public / "billing.html").exists())
+        page_path = self.public / "p" / slug / "index.html"
+        page = page_path.read_text(encoding="utf-8")
         self.assertIn('href="https://invoice.zoho.com/portal/groundwork?a=1&amp;b=2"', page)
+        self.assertIn(f"https://groundworksec.com/p/{slug}", page)
+        self.assertIn("noindex, nofollow", page)
         self.assertNotIn("{{", page)
         self.assertNotIn("Online.", page)
-        home = (self.public / "index.html").read_text(encoding="utf-8")
-        self.assertEqual(home.count('<a href="/billing">Client billing</a>'), 1)
-        self.assertEqual(publish_portal_page.publish(url, online_payments=False, public=self.public), [])
-        changed = publish_portal_page.publish(url, online_payments=True, public=self.public)
-        self.assertEqual([path.name for path in changed], ["billing.html"])
-        self.assertIn("<strong>Online.</strong>", (self.public / "billing.html").read_text(encoding="utf-8"))
+        home_text = home.read_text(encoding="utf-8")
+        self.assertNotIn("Client billing", home_text)
+        self.assertNotIn(slug, home_text)
+        self.assertNotIn("/billing", home_text)
+        sitemap = (self.public / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertIn("https://groundworksec.com/", sitemap)
+        self.assertIn("https://groundworksec.com/privacy", sitemap)
+        self.assertNotIn("/billing", sitemap)
+        self.assertEqual(
+            publish_portal_page.publish(url, online_payments=False, public=self.public, path=slug),
+            [],
+        )
+        changed = publish_portal_page.publish(url, online_payments=True, public=self.public, path=slug)
+        self.assertEqual(changed, [page_path])
+        self.assertIn("<strong>Online.</strong>", page_path.read_text(encoding="utf-8"))
+
+    def test_public_paths_are_rejected(self):
+        url = "https://invoice.zoho.com/portal/groundwork"
+        for bad in ("admin", "billing", "login", "admin-portal-entry", "short-path", ""):
+            with self.assertRaises(ValueError):
+                publish_portal_page.publish(url, online_payments=False, public=self.public, path=bad)
+        self.assertFalse((self.public / "p").exists())
 
     def test_only_https_urls_are_accepted(self):
+        slug = "k7nq4w2m9p8r3t6v"
         for bad in ("http://invoice.zoho.com/portal/x", "javascript:alert(1)", "invoice.zoho.com/portal/x", "https://localhost"):
             with self.assertRaises(ValueError):
-                publish_portal_page.publish(bad, online_payments=False, public=self.public)
-        self.assertFalse((self.public / "billing.html").exists())
+                publish_portal_page.publish(bad, online_payments=False, public=self.public, path=slug)
+        self.assertFalse((self.public / "p").exists())
 
 
 if __name__ == "__main__":

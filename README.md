@@ -37,6 +37,8 @@ firebase use groundwork-security
 firebase deploy --only hosting
 ```
 
+Firebase Hosting does not have a WAF switch in `firebase.json`. Google applies a platform WAF to Hosting already. A policy you can edit is Cloud Armor, and it attaches to an Application Load Balancer backend, not to Hosting directly. `scripts/enable-cloud-armor.sh` creates that policy (scanner rules, known crawler user agents, and a per-IP rate limit) and attaches it when a backend service already exists. It does not create a load balancer or change DNS.
+
 ## Cloudflare: buy groundworksec.com
 
 1. Sign in at [dash.cloudflare.com](https://dash.cloudflare.com).
@@ -123,10 +125,12 @@ Regenerate the PDF after editing the source:
 
 Invoices are tracked in Zoho Invoice and driven from `billing/`. During the month, completed work is logged onto one draft invoice per client; at month end those drafts are emailed with a branded PDF. The setup, the commands, and how clients pay are in [`billing/README.md`](billing/README.md).
 
-The client billing page (`/billing`) is generated once the Zoho customer portal exists:
+The client sign-in page is generated once the Zoho customer portal exists. It is served from an unlisted path and is not linked from the site:
 
 ```bash
-python3 billing/publish_portal_page.py --portal-url https://invoice.zoho.com/portal/your-portal
+python3 billing/publish_portal_page.py \
+  --portal-url https://invoice.zoho.com/portal/your-portal \
+  --path "$GW_BILLING_PATH"
 ```
 
 ## Stack

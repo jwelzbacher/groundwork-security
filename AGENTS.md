@@ -22,4 +22,4 @@ Record a payment with `paid` only when told that the money arrived, using the am
 
 ## The website
 
-`billing/publish_portal_page.py` writes `public/billing.html` and links it from the home page footer. Run it only when given the portal URL. Pass `--online-payments` only after a payment gateway is confirmed to be accepting payments. Deploying to Firebase is a separate step and needs to be asked for.
+`billing/publish_portal_page.py` writes an unlisted page under `public/p/<path>/` and removes any home-page or sitemap link to it. The path comes from `--path` or `GW_BILLING_PATH` and is not committed. Run it only when given the portal URL. Pass `--online-payments` only after a payment gateway is confirmed to be accepting payments. Deploying to Firebase is a separate step and needs to be asked for.
