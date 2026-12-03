@@ -943,11 +943,15 @@ def cmd_month_end(z: Zoho, args) -> int:
     if (args.to or args.cc) and len(drafts) > 1:
         raise BillingError("--to and --cc apply to one invoice. Add --client.")
     org = get_org(z)
+    own_copy = "" if args.no_copy else str(org.get("email") or "").strip()
     plan, blocked = [], 0
     for row in drafts:
         invoice = clean(z.request("GET", f"/invoices/{row['invoice_id']}")["invoice"])
         client = load_client(z, invoice["customer_id"])
         recipients = args.to or client.emails()
+        cc = list(args.cc)
+        if own_copy and own_copy.lower() not in {address.lower() for address in recipients + cc}:
+            cc.append(own_copy)
         print()
         print(describe_invoice(invoice))
         doc = build_doc(invoice, client, org, status="sent")
@@ -961,17 +965,17 @@ def cmd_month_end(z: Zoho, args) -> int:
             blocked += 1
             print("  cannot send: no contact person with an email. Add one in Zoho or pass --to.")
             continue
-        print(f"  will email: {', '.join(recipients)}" + (f" (cc {', '.join(args.cc)})" if args.cc else ""))
+        print(f"  will email: {', '.join(recipients)}" + (f" (cc {', '.join(cc)})" if cc else ""))
         print(f"  due {doc['due_date'] or 'on receipt'} · {pays(client.payment)}")
-        plan.append((invoice, client, recipients))
+        plan.append((invoice, client, recipients, cc))
     print()
     if not args.send:
         print(f"Dry run: {len(plan)} invoice(s) ready. Nothing was sent. Re-run with --send to email them.")
         return 1 if blocked else 0
     failed = blocked
-    for invoice, client, recipients in plan:
+    for invoice, client, recipients, cc in plan:
         try:
-            sent = send_invoice(z, invoice, client, org, recipients, args.cc, with_pdf=not args.no_pdf)
+            sent = send_invoice(z, invoice, client, org, recipients, cc, with_pdf=not args.no_pdf)
         except (ZohoError, invoice_pdf.RenderError) as error:
             failed += 1
             print(f"error: {invoice['invoice_number']} was NOT sent: {error}", file=sys.stderr)
@@ -1165,6 +1169,9 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("--send", action="store_true", help="actually email the invoices")
     command.add_argument("--to", action="append", help="send to this address instead of the client's contacts")
     command.add_argument("--cc", action="append", default=[])
+    command.add_argument(
+        "--no-copy", action="store_true", help="do not cc the Zoho organization's email address"
+    )
     command.add_argument("--no-pdf", action="store_true", help="do not attach the branded PDF")
 
     command = add("invoices", cmd_invoices, "Invoice history, optionally for one client.")

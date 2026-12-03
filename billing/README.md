@@ -38,7 +38,9 @@ python3 billing/billing.py month-end            # preview, sends nothing
 python3 billing/billing.py month-end --send     # email each draft
 ```
 
-Until the 20th this means the previous month; from the 21st it means the current month. `--month 2026-11` picks one explicitly. Each email attaches the branded PDF, lists the hours and the total, and includes the client's payment instructions. Zoho marks the invoice sent.
+Until the 20th this means the previous month; from the 21st it means the current month. `--month 2026-11` picks one explicitly. Each email attaches the branded PDF, lists the hours and the total, and includes the client's payment instructions. Zoho marks the invoice sent. Every email is copied to the email address on the Zoho organization profile, so the sent invoice lands in your own inbox too; `--no-copy` leaves it off.
+
+Zoho attaches its own PDF as well unless Settings → Preferences → General → **Attach PDF file with the link while emailing the invoice & quote** is unchecked. Leave it unchecked so the branded PDF is the only one the client receives.
 
 **When a payment arrives** outside Zoho, for example an ACH deposit from a client's payroll system:
 

@@ -311,6 +311,7 @@ class MonthEndTests(BillingCase):
         by_number = {mail["invoice_number"]: mail for mail in self.zoho.emails}
         northfield, acme = by_number["NH2609"], by_number["AR2609"]
         self.assertEqual(northfield["to"], ["ap@northfield.example", "cfo@northfield.example"])
+        self.assertEqual((northfield["cc"], acme["cc"]), (["billing@example.com"], ["billing@example.com"]))
         self.assertEqual(northfield["attachment"], "Groundwork-Invoice-NH2609.pdf")
         self.assertEqual(northfield["subject"], "Invoice NH2609 from Groundwork Security & Compliance (September 2026)")
         self.assertIn("Hi Ana,", northfield["body"])
@@ -334,10 +335,23 @@ class MonthEndTests(BillingCase):
                       "--to", "owner@acme.example", "--cc", "jon@example.com")
         self.assertIn("Sent AR2609 to owner@acme.example", out)
         (mail,) = self.zoho.emails
-        self.assertEqual((mail["to"], mail["cc"], mail["attachment"]), (["owner@acme.example"], ["jon@example.com"], None))
+        self.assertEqual(
+            (mail["to"], mail["cc"], mail["attachment"]),
+            (["owner@acme.example"], ["jon@example.com", "billing@example.com"], None),
+        )
         self.assertEqual(self.invoice("NH2609")["status"], "draft")
         code, _, err = self.cli("month-end", "--month", "2026-08", "--to", "x@y.example")
         self.assertEqual(code, 0)
+
+    def test_own_copy_can_be_skipped_and_is_never_duplicated(self):
+        out = self.ok("month-end", "--month", "2026-09", "--client", "acme")
+        self.assertIn("will email: pay@acme.example (cc billing@example.com)", out)
+        self.ok("month-end", "--month", "2026-09", "--client", "acme", "--send", "--no-pdf", "--no-copy")
+        self.ok("month-end", "--month", "2026-09", "--client", "northfield", "--send", "--no-pdf",
+                "--to", "ap@northfield.example", "--cc", "Billing@Example.com")
+        acme, northfield = self.zoho.emails
+        self.assertEqual(acme["cc"], [])
+        self.assertEqual(northfield["cc"], ["Billing@Example.com"])
 
     def test_client_with_no_email_blocks_only_that_invoice(self):
         acme = next(c for c in self.zoho.contacts.values() if c["contact_name"] == "Acme Robotics")
