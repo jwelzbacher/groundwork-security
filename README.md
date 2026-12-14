@@ -119,6 +119,19 @@ Regenerate the PDF after editing the source:
 ./scripts/export-services-overview.sh
 ```
 
+## SOC 2 congratulations card
+
+A 6 by 4 inch card to print and hand to a client with their gift. It lives outside `public/`, so it is not deployed with the site.
+
+- Source: `collateral/soc2-congratulations/index.html`
+- PDF: `collateral/Groundwork-SOC2-Congratulations.pdf`
+
+Regenerate the PDF after editing the source:
+
+```bash
+./scripts/export-soc2-congratulations.sh
+```
+
 ## Billing
 
 Invoices are tracked in Zoho Invoice and driven from `billing/`. During the month, completed work is logged onto one draft invoice per client; at month end those drafts are emailed with a branded PDF. The setup, the commands, and how clients pay are in [`billing/README.md`](billing/README.md).

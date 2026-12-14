@@ -3,20 +3,19 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PUBLIC="$ROOT/public"
-OUT="$PUBLIC/print/Groundwork-SOC2-Congratulations.pdf"
+OUT="$ROOT/collateral/Groundwork-SOC2-Congratulations.pdf"
 PORT="${CARD_EXPORT_PORT:-8766}"
+URL="http://127.0.0.1:$PORT/collateral/soc2-congratulations/"
 
 cd "$ROOT"
-mkdir -p "$PUBLIC/print"
 
-python3 -m http.server "$PORT" --directory "$PUBLIC" --bind 127.0.0.1 >/tmp/groundwork-card-http.log 2>&1 &
+python3 -m http.server "$PORT" --directory "$ROOT" --bind 127.0.0.1 >/tmp/groundwork-card-http.log 2>&1 &
 SERVER_PID=$!
 cleanup() { kill "$SERVER_PID" 2>/dev/null || true; }
 trap cleanup EXIT
 
 for _ in 1 2 3 4 5 6 7 8 9 10; do
-  if curl -sf "http://127.0.0.1:$PORT/print/soc2-congratulations.html" >/dev/null; then
+  if curl -sf "$URL" >/dev/null; then
     break
   fi
   sleep 0.2
@@ -36,7 +35,7 @@ CHROME="${CHROME_BIN:-$(command -v google-chrome-stable || command -v google-chr
   --virtual-time-budget=8000 \
   --run-all-compositor-stages-before-draw \
   --print-to-pdf="$OUT" \
-  "http://127.0.0.1:$PORT/print/soc2-congratulations.html"
+  "$URL"
 
 if ! python3 -c "import pymupdf" >/dev/null 2>&1; then
   ls -lh "$OUT"
