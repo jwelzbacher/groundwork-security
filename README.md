@@ -31,8 +31,20 @@ Do not send a test inquiry until the Workspace user exists and MX is live.
 
 Project ID: `groundwork-security`
 
+Everything under `public/` is published. Merging to `main` deploys it: `.github/workflows/deploy-hosting.yml` runs whenever a merge changes `public/`, `firebase.json`, or `.firebaserc`. To deploy without a merge, open the Actions tab, pick **Deploy site to Firebase Hosting**, and run it on `main`.
+
+The workflow signs in with a service account key held in the repository secret `FIREBASE_SERVICE_ACCOUNT_GROUNDWORK_SECURITY`. Until that secret exists the run fails and nothing is deployed. Create it once, from a terminal that is signed in to both Firebase and GitHub:
+
 ```bash
 firebase login
+firebase init hosting:github
+```
+
+That command creates the service account and stores its key in GitHub under that name, so the key never passes through chat or the repository. It also writes its own workflow files under `.github/workflows/`. Delete those; the workflow in this repository replaces them.
+
+A deploy from your own machine still works:
+
+```bash
 firebase use groundwork-security
 firebase deploy --only hosting
 ```

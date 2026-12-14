@@ -22,4 +22,8 @@ Record a payment with `paid` only when told that the money arrived, using the am
 
 ## The website
 
-`billing/publish_portal_page.py` writes `public/billing.html` and links it from the home page footer. Run it only when given the portal URL. Pass `--online-payments` only after a payment gateway is confirmed to be accepting payments. Deploying to Firebase is a separate step and needs to be asked for.
+`billing/publish_portal_page.py` writes `public/billing.html` and links it from the home page footer. Run it only when given the portal URL. Pass `--online-payments` only after a payment gateway is confirmed to be accepting payments.
+
+Everything under `public/` is published. Merging a change there to `main` deploys the site through `.github/workflows/deploy-hosting.yml`, so say so when a pull request touches `public/`. Printouts and client documents belong in `collateral/` or `reports/`. Run `firebase deploy` by hand only when asked.
+
+The checkout an agent starts with can be behind GitHub. Run `git fetch origin main` before saying what is or is not in the repository.

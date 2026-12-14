@@ -173,11 +173,7 @@ python3 billing/publish_portal_page.py \
   --online-payments
 ```
 
-This writes `public/billing.html`, which is served at `/billing`, and adds a Client billing link to the home page footer. Leave off `--online-payments` until a gateway is actually accepting payments. Review the diff, commit it, and deploy:
-
-```bash
-firebase deploy --only hosting
-```
+This writes `public/billing.html`, which is served at `/billing`, and adds a Client billing link to the home page footer. Leave off `--online-payments` until a gateway is actually accepting payments. Review the diff and commit it. Merging it to `main` deploys the site (see Firebase Hosting in the top-level README).
 
 The page is deliberately not in the repository yet. It would only point somewhere that does not exist.
 
