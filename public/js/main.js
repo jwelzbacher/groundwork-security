@@ -1,4 +1,6 @@
-const CONTACT_EMAIL = "jon@groundworksec.com";
+// FormSubmit inbox alias, so the delivery address never appears in the page.
+const FORMSUBMIT_ID = "f75ed3350859ecab64754e8fde9e7e9c";
+const LINKEDIN_URL = "https://www.linkedin.com/in/jonwelzbacher";
 
 function toggleNav() {
   const nav = document.querySelector(".nav");
@@ -38,7 +40,7 @@ async function handleContact(event) {
   submit.disabled = true;
 
   try {
-    const response = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
+    const response = await fetch(`https://formsubmit.co/ajax/${FORMSUBMIT_ID}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -53,21 +55,11 @@ async function handleContact(event) {
 
     window.location.href = "/thank-you";
   } catch (error) {
-    const body = [
-      `Name: ${payload.name}`,
-      `Email: ${payload.email}`,
-      `Company: ${payload.company}`,
-      `Role: ${payload.role}`,
-      `Cloud: ${payload.cloud}`,
-      `GRC platform: ${payload.platform}`,
-      `Timeline: ${payload.timeline}`,
-      `Frameworks: ${frameworks}`,
-      "",
-      payload.message || "",
-    ].join("\n");
-
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(payload._subject)}&body=${encodeURIComponent(body)}`;
-    status.textContent = "Opening your email app as a backup. If nothing opens, write Jon at " + CONTACT_EMAIL + ".";
+    const link = document.createElement("a");
+    link.href = LINKEDIN_URL;
+    link.rel = "noopener noreferrer";
+    link.textContent = "message Jon on LinkedIn";
+    status.replaceChildren("Your message did not send. Try again in a few minutes, or ", link, ".");
     status.className = "form-status err";
     submit.disabled = false;
   }

@@ -21,11 +21,7 @@ Open [http://localhost:8080](http://localhost:8080).
 
 ## Contact form
 
-The form posts to [FormSubmit](https://formsubmit.co) at `jon@groundworksec.com`.
-
-The first live submission sends a confirmation to that mailbox. Confirm it once. If FormSubmit is blocked, the page falls back to a `mailto:` draft.
-
-Do not send a test inquiry until the Workspace user exists and MX is live.
+The form posts to [FormSubmit](https://formsubmit.co) using the inbox ID in `public/js/main.js` (`FORMSUBMIT_ID`), so the address it delivers to never appears on the site. Keep email addresses off the public pages. If a submission fails, the form says so and points to LinkedIn.
 
 ## Firebase Hosting
 
